@@ -126,3 +126,12 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Tell Django to use your custom login URL instead of /accounts/login/
+# LOGIN_URL = "/login/"
+# LOGIN_REDIRECT_URL = "data_handler/dashboard/"  # Redirect users after login
+LOGOUT_REDIRECT_URL = "/login/"  # Redirect users after logout
+
+LOGIN_URL = "/login/"  # Make sure this matches your login route
+LOGIN_REDIRECT_URL = "dashboard"

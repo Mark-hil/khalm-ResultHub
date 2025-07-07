@@ -1,0 +1,82 @@
+{% extends "data_handler/base.html" %}
+
+{% block title %}View All Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="mb-0">All Test Results</h2>
+                        <a href="{% url 'generate_all_pdfs' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-download me-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Age</th>
+                                    <th>Sex</th>
+                                    <th>Test Results</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.user_class|default:"N/A" }}</td>
+                                    <td>{{ user.age }}</td>
+                                    <td>{{ user.sex }}</td>
+                                    <td>
+                                        {% for test in user.test_results.all %}
+                                        <span class="badge bg-{% if test.result == 'Positive' %}danger{% else %}success{% endif %} me-1 mb-1">
+                                            {{ test.test_name }}: {{ test.result }}
+                                        </span>
+                                        {% empty %}
+                                        <span class="text-muted">No tests</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'user_detail' user.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a href="{% url 'generate_pdf' user.id %}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-download"></i> PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <div class="empty-state">
+                                            <div class="icon mb-3">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                            </div>
+                                            <h5 class="text-muted">No test results available</h5>
+                                            <p class="text-muted mb-4">Start by adding new test results</p>
+                                            <a href="{% url 'collect_user_data' %}" class="btn btn-primary">
+                                                <i class="bi bi-plus-lg me-1"></i> Add New Test Result
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

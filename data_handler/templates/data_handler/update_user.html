@@ -43,6 +43,16 @@
                         <label class="form-label fw-bold"><i class="fas fa-vial"></i> Lab Serial No.</label>
                         {{ user_form.lab_serial|add_class:"form-control form-control-lg" }}
                     </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold"><i class="fas fa-calendar-plus"></i> Collection Date</label>
+                        {{ user_form.collection_date|add_class:"form-control form-control-lg" }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold"><i class="fas fa-file-alt"></i> Report Date</label>
+                        {{ user_form.report_date|add_class:"form-control form-control-lg" }}
+                    </div>
                 </div>
             </fieldset>
 

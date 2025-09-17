@@ -187,9 +187,12 @@
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'generate_all_pdfs' %}">Print All</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'import_csv' %}">
+                        <i class="bi bi-upload"></i> Import CSV
+                    </a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'user_data_list' %}">Display List</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
                     <form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-danger">Logout</button>

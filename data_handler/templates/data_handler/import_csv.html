@@ -1,0 +1,57 @@
+{% extends "data_handler/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Import Users from CSV</h2>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-3">
+                            <label for="id_csv_file">CSV File:</label>
+                            {{ form.csv_file }}
+                            <small class="form-text text-muted">
+                                {{ form.csv_file.help_text }}
+                                <br>Required columns: name, age, sex, user_class, lab_serial
+                            </small>
+                            {% if form.csv_file.errors %}
+                                <div class="text-danger">
+                                    {{ form.csv_file.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Import
+                            </button>
+                            <a href="{% url 'user_data_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <h5>CSV Format Example:</h5>
+                    <pre class="bg-light p-3">name,age,sex,user_class,lab_serial
+John Doe,25,M,Class A,LAB123
+Jane Smith,22,F,Class B,LAB124</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

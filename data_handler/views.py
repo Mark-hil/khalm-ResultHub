@@ -1,14 +1,34 @@
 from typing import Counter
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.views.decorators.http import require_GET
+from django.http import HttpResponse, JsonResponse
+from django.contrib.auth.decorators import login_required
 from django.template.loader import render_to_string
 from weasyprint import HTML
+import logging
+import csv
+import io
+import os
+from django.conf import settings
 from .models import UserData, TestResult
-from .forms import UserDataForm, TestResultForm, SignUpForm
+from .forms import AddUserDataForm, UpdateUserDataForm, TestResultForm, SignUpForm, CSVImportForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+
+# About page view
+@require_GET
+def health_check(request):
+    """Health check endpoint for monitoring"""
+    return JsonResponse({"status": "ok", "service": "khalm_data_system"}, status=200)
+
+def about(request):
+    return render(request, 'data_handler/about.html')
+
+# Contact page view
+def contact(request):
+    return render(request, 'data_handler/contact.html')
 
 
 # Display the list of users with class filtering
@@ -39,7 +59,7 @@ def user_detail(request, user_id):
 # Collect user data and test results
 def collect_user_data(request):
     if request.method == "POST":
-        user_form = UserDataForm(request.POST)
+        user_form = AddUserDataForm(request.POST)
 
         if user_form.is_valid():
             user = user_form.save()
@@ -57,7 +77,7 @@ def collect_user_data(request):
 
             return redirect("user_data_list")
     else:
-        user_form = UserDataForm()
+        user_form = AddUserDataForm()
 
     return render(
         request, "data_handler/collect_user_data.html", {"user_form": user_form}
@@ -94,20 +114,34 @@ def choose_transmission(request, user_id):
 def generate_pdf(request, user_id):
     user = get_object_or_404(UserData, id=user_id)
     test_results = TestResult.objects.filter(user=user)
-
-    letterhead_url = request.build_absolute_uri("/static/images/letterhead.jpg")
-
+    
+    # Get absolute paths to static files
+    logo_path = os.path.join(settings.STATIC_ROOT, 'images', 'logos.png')
+    letterhead_path = os.path.join(settings.STATIC_ROOT, 'images', 'letterhead.jpg')
+    
+    # Convert to file:// URLs for WeasyPrint
+    logo_url = f'file://{logo_path}'
+    letterhead_url = f'file://{letterhead_path}'
+    
+    # Debug logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Logo path: {logo_path}")
+    logger.info(f"Letterhead path: {letterhead_path}")
+    
     html_content = render_to_string(
         "data_handler/report_template.html",
-        {"user": user, "test_results": test_results, "letterhead_url": letterhead_url},
+        {
+            "user": user, 
+            "test_results": test_results, 
+            "letterhead_url": letterhead_url,
+            "logo_url": logo_url
+        },
     )
 
     pdf_file = HTML(string=html_content).write_pdf()
-
     response = HttpResponse(pdf_file, content_type="application/pdf")
     response["Content-Disposition"] = 'inline; filename="lab_report.pdf"'
     return response
-
 
 # View all reports in the browser (HTML)
 @login_required
@@ -119,7 +153,7 @@ def view_all_reports(request):
 @login_required
 def export_all_reports_pdf(request):
     users = UserData.objects.all()
-    # letterhead_url = request.build_absolute_uri("/static/images/letterhead.jpg")
+    logo_url = request.build_absolute_uri("/static/images/logos.png")
 
     html_content = render_to_string(
         "data_handler/export_all_reports_pdf.html",
@@ -132,20 +166,109 @@ def export_all_reports_pdf(request):
     response["Content-Disposition"] = 'inline; filename="exported_reports.pdf"'
     return response
 
+# Export all reports as CSV
+@login_required
+def export_all_reports_csv(request):
+    users = UserData.objects.all()
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="test_results.csv"'
+
+    writer = csv.writer(response)
+    
+    # Write header row
+    # Get all test names from the database
+    test_names = TestResult.objects.values_list('test_name', flat=True).distinct()
+    
+    # Create headers dynamically
+    user_headers = [
+        field.verbose_name.title() if field.verbose_name else field.name.title()
+        for field in UserData._meta.fields
+    ]
+    
+    test_headers = []
+    for test_name in test_names:
+        test_headers.extend([f"{test_name} Test", f"{test_name} Result"])
+    
+    # Write header row
+    writer.writerow(user_headers + test_headers)
+
+    # Write data rows
+    for user in users:
+        # Get all test results for this user
+        test_results = user.test_results.all()
+        
+        # Prepare test results data
+        test_dict = {test.test_name: test.result for test in test_results}
+        test_data = []
+        
+        # Add test results in order of headers
+        for test_name in test_names:
+            if test_name in test_dict:
+                test_data.extend([test_name, test_dict[test_name]])
+            else:
+                test_data.extend(['', ''])
+
+        # Write user data row
+        user_data = [getattr(user, field.name) for field in UserData._meta.fields]
+        writer.writerow(user_data + test_data)
+
+    return response
+
 # Generate PDF reports for all users
 @login_required
 def generate_all_pdfs(request):
     users = UserData.objects.all()
-    letterhead_url = request.build_absolute_uri("/static/images/letterhead.jpg")
+    
+    # Get absolute paths to static files
+    logo_path = os.path.join(settings.STATIC_ROOT, 'images', 'logos.png')
+    letterhead_path = os.path.join(settings.STATIC_ROOT, 'images', 'letterhead.jpg')
+    
+    # Convert to file:// URLs for WeasyPrint
+    logo_url = f'file://{logo_path}'
+    letterhead_url = f'file://{letterhead_path}'
+    
+    # Debug logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Logo path: {logo_path}")
+    logger.info(f"Letterhead path: {letterhead_path}")
 
-    html_content = render_to_string(
-        "data_handler/all_reports_template.html",
-        {"users": users, "letterhead_url": letterhead_url},
-    )
+    # Create a list to hold all PDFs
+    pdfs = []
+    
+    # Generate PDF for each user
+    for user in users:
+        test_results = TestResult.objects.filter(user=user)
+        
+        html_content = render_to_string(
+            "data_handler/report_template.html",
+            {
+                "user": user, 
+                "test_results": test_results, 
+                "letterhead_url": letterhead_url,
+                "logo_url": logo_url
+            },
+        )
 
-    pdf_file = HTML(string=html_content).write_pdf()
+        pdfs.append(HTML(string=html_content).write_pdf())
+    
+    # Combine all PDFs into one
+    if len(pdfs) > 1:
+        from PyPDF2 import PdfMerger
+        import io
+        
+        merger = PdfMerger()
+        
+        for pdf in pdfs:
+            merger.append(io.BytesIO(pdf))
+        
+        output = io.BytesIO()
+        merger.write(output)
+        final_pdf = output.getvalue()
+        merger.close()
+    else:
+        final_pdf = pdfs[0] if pdfs else b''
 
-    response = HttpResponse(pdf_file, content_type="application/pdf")
+    response = HttpResponse(final_pdf, content_type="application/pdf")
     response["Content-Disposition"] = 'inline; filename="all_lab_reports.pdf"'
     return response
 
@@ -169,19 +292,63 @@ def generate_class_pdf(request):
     
     print(f"DEBUG: Generating PDF for {users.count()} users in class: {class_name}")  # Debug
     
-    try:
-        html_string = render_to_string("data_handler/class_report_pdf.html", {
-            "users": users,
-            "class_name": class_name
-        })
-        html = HTML(string=html_string)
-        pdf = html.write_pdf()
+    # Get absolute paths to static files
+    logo_path = os.path.join(settings.STATIC_ROOT, 'images', 'logos.png')
+    letterhead_path = os.path.join(settings.STATIC_ROOT, 'images', 'letterhead.jpg')
+    
+    # Convert to file:// URLs for WeasyPrint
+    logo_url = f'file://{logo_path}'
+    letterhead_url = f'file://{letterhead_path}'
+    
+    # Debug logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Logo path: {logo_path}")
+    logger.info(f"Letterhead path: {letterhead_path}")
+
+    # Create a list to hold all PDFs
+    pdfs = []
+    
+    # Generate PDF for each user in the class
+    for user in users:
+        test_results = TestResult.objects.filter(user=user)
         
-        response = HttpResponse(pdf, content_type="application/pdf")
-        response["Content-Disposition"] = f'filename="{class_name}_report.pdf"'
+        html_content = render_to_string(
+            "data_handler/report_template.html",
+            {
+                "user": user,
+                "test_results": test_results,
+                "letterhead_url": letterhead_url,
+                "logo_url": logo_url
+            },
+        )
+        
+        # Generate PDF for this user
+        pdfs.append(HTML(string=html_content).write_pdf())
+    
+    try:
+        # Combine all PDFs into one
+        if len(pdfs) > 1:
+            from PyPDF2 import PdfMerger
+            import io
+            
+            merger = PdfMerger()
+            
+            for pdf in pdfs:
+                merger.append(io.BytesIO(pdf))
+            
+            output = io.BytesIO()
+            merger.write(output)
+            final_pdf = output.getvalue()
+            merger.close()
+        else:
+            final_pdf = pdfs[0] if pdfs else b''
+
+        response = HttpResponse(final_pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{class_name}_lab_reports.pdf"'
         return response
+        
     except Exception as e:
-        print(f"DEBUG: Error generating PDF: {str(e)}")  # Debug
+        logger.error(f"Error generating class PDF: {str(e)}")
         return HttpResponse(f"Error generating PDF: {str(e)}", status=500)
 
 
@@ -267,10 +434,10 @@ def update_user(request, user_id):
     test_results = TestResult.objects.filter(user=user)  # Fetch user's test results
 
     if request.method == "POST":
-        user_form = UserDataForm(request.POST, instance=user)
+        user_form = UpdateUserDataForm(request.POST, instance=user)
 
         if user_form.is_valid():
-            user_form.save()
+            user = user_form.save()
 
             # Clear existing test results and add new ones
             TestResult.objects.filter(user=user).delete()
@@ -286,7 +453,7 @@ def update_user(request, user_id):
             return redirect("user_detail", user_id=user.id)
 
     else:
-        user_form = UserDataForm(instance=user)
+        user_form = UpdateUserDataForm(instance=user)
 
     return render(
         request,
@@ -323,13 +490,62 @@ def signup_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")  # Redirect if already logged in
 
-    if request.method == "POST":
+    if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect("dashboard")  # Redirect to dashboard after signup
+            messages.success(request, 'Registration successful.')
+            return redirect('dashboard')
     else:
         form = SignUpForm()
+    return render(request, 'registration/signup.html', {'form': form})
 
-    return render(request, "auth/signup.html", {"form": form})
+
+@login_required
+def import_csv(request):
+    if request.method == 'POST':
+        form = CSVImportForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                csv_file = form.cleaned_data['csv_file']
+                # Read the file as text
+                csv_text = csv_file.read().decode('utf-8')
+                # Create a file-like object for csv.reader
+                csv_io = io.StringIO(csv_text)
+                # Read the CSV data
+                csv_reader = csv.DictReader(csv_io)
+                
+                success_count = 0
+                error_rows = []
+                
+                for row_num, row in enumerate(csv_reader, 2):  # Start from row 2 (1-based for error reporting)
+                    try:
+                        # Create or update user data
+                        user_data, created = UserData.objects.update_or_create(
+                            lab_serial=row['lab_serial'],
+                            defaults={
+                                'name': row['name'],
+                                'age': int(row['age']) if row['age'] else None,
+                                'sex': row['sex'],
+                                'user_class': row['user_class'],
+                            }
+                        )
+                        success_count += 1
+                        
+                    except Exception as e:
+                        error_rows.append(f"Row {row_num}: {str(e)}")
+                
+                if error_rows:
+                    messages.warning(request, f"Imported {success_count} records successfully. Some rows had errors:" + "\n" + "\n".join(error_rows))
+                else:
+                    messages.success(request, f"Successfully imported {success_count} records.")
+                
+                return redirect('user_data_list')
+                
+            except Exception as e:
+                messages.error(request, f"Error processing CSV file: {str(e)}")
+    else:
+        form = CSVImportForm()
+    
+    return render(request, 'data_handler/import_csv.html', {'form': form})

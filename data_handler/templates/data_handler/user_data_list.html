@@ -4,94 +4,631 @@
 
 {% block extra_css %}
 <style>
-    .user-actions .btn {
-        min-width: 100px;
+    :root {
+        --primary: #4361ee;
+        --primary-light: #4895ef;
+        --primary-dark: #3a56d4;
+        --accent: #4cc9f0;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --gray-100: #f8f9fa;
+        --gray-200: #e9ecef;
+        --gray-300: #dee2e6;
+        --gray-400: #ced4da;
+        --gray-500: #adb5bd;
+        --gray-600: #6c757d;
+        --gray-700: #495057;
+        --gray-800: #343a40;
+        --gray-900: #212529;
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --rounded: 0.5rem;
+        --transition: all 0.2s ease-in-out;
+    }
+    
+    body {
+        font-family: var(--font-sans);
+        color: var(--gray-800);
+        background-color: #f5f7fa;
+    }
+    
+    .card {
+        border: none;
+        border-radius: var(--rounded);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        background: white;
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-bottom: none;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .card-header h2 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+    
+    .card-header p {
+        opacity: 0.9;
+        margin: 0.25rem 0 0;
+        font-size: 0.95rem;
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background-color: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        white-space: nowrap;
+    }
+    
+    .table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        border-color: var(--gray-200);
+        transition: var(--transition);
+        font-size: 0.95rem;
+    }
+    
+    .table tbody tr {
+        transition: var(--transition);
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f3f4f6;
+        transform: translateX(2px);
+    }
+    
+    .table tbody tr {
         transition: all 0.2s ease;
     }
-    .user-actions .btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    
+    .table tbody tr:not(:last-child) {
+        border-bottom: 1px solid var(--gray-200);
     }
+    
+    .btn {
+        font-weight: 500;
+        padding: 0.6rem 1.25rem;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        border-radius: 0.4rem;
+        min-width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .btn-primary, .bg-primary {
+        background: linear-gradient(135deg, #4361ee, #3a56d4) !important;
+        border: none;
+        color: white !important;
+    }
+    
+    .btn-primary:hover, .bg-primary:hover {
+        background: linear-gradient(135deg, #3a56d4, #2f46b3) !important;
+    }
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+    }
+    
+    .btn-outline-primary {
+        color: #3b82f6;
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.1);
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: rgba(67, 97, 238, 0.1);
+        color: #3a56d4;
+        border-color: #3a56d4;
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: rgba(67, 97, 238, 0.1);
+        color: #3a56d4;
+    }
+    
+    .btn-outline-success {
+        color: #10b981;
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+    }
+    
+    .btn-outline-success:hover {
+        background-color: rgba(25, 135, 84, 0.1);
+        color: #157347;
+        border-color: #157347;
+    }
+    
+    .btn-outline-success:hover {
+        background-color: rgba(25, 135, 84, 0.1);
+        color: #157347;
+    }
+    
+    .btn-outline-info {
+        color: #06b6d4;
+        border-color: #06b6d4;
+        background: rgba(6, 182, 212, 0.1);
+    }
+    
+    .btn-outline-info:hover {
+        background-color: rgba(13, 202, 240, 0.1);
+        color: #0aa2c0;
+        border-color: #0aa2c0;
+    }
+    
+    .btn-outline-info:hover {
+        background-color: rgba(13, 202, 240, 0.1);
+        color: #0aa2c0;
+    }
+    
+    .btn-outline-danger {
+        color: #ef4444;
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #bb2d3b;
+        border-color: #bb2d3b;
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #bb2d3b;
+    }
+    
+    .btn-light {
+        background-color: #f8f9fa;
+        border-color: #f8f9fa;
+        color: #212529;
+    }
+    
+    .btn-light:hover {
+        background-color: #e2e6ea;
+        border-color: #dae0e5;
+        color: #212529;
+    }
+    
+    .btn-outline-light {
+        color: #f8f9fa;
+        border-color: #f8f9fa;
+        background: transparent;
+    }
+    
+    .btn-outline-light:hover {
+        background-color: rgba(248, 249, 250, 0.1);
+        color: #f8f9fa;
+    }
+    
+    .btn-outline-light:hover {
+        background-color: rgba(248, 249, 250, 0.1);
+        color: #f8f9fa;
+    }
+    
+    .btn-group .btn {
+        margin: 0;
+        border-radius: 0;
+    }
+    
+    .btn-group .btn:first-child {
+        border-top-left-radius: 0.375rem;
+        border-bottom-left-radius: 0.375rem;
+    }
+    
+    .btn-group .btn:last-child {
+        border-top-right-radius: 0.375rem;
+        border-bottom-right-radius: 0.375rem;
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        font-size: 0.75rem;
+        border-radius: 50rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    /* Badge styles */
+    .badge {
+        font-weight: 500;
+        padding: 0.5em 0.9em;
+        font-size: 0.85rem;
+        border-radius: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: none;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        min-width: 70px;
+        justify-content: center;
+    }
+    
+    /* Gender badges */
+    .badge.bg-primary {
+        background-color: #3b82f6 !important;
+        color: white !important;
+        text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        border: 1px solid #2563eb !important;
+    }
+    
+    .bg-pink-500, .badge.bg-danger {
+        background-color: #ec4899 !important;
+        color: white !important;
+        text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        border: 1px solid #db2777 !important;
+    }
+    
+    /* Class badge */
+    .bg-indigo-100, .badge.bg-info {
+        background-color: #e0e7ff !important;
+        color: #4338ca !important;
+        font-weight: 600;
+        border: 1px solid #c7d2fe !important;
+    }
+    
+    /* Lab serial badge */
+    .bg-gray-100, .badge.bg-secondary {
+        background-color: #f8fafc !important;
+        color: #334155 !important;
+        font-weight: 500;
+        border: 1px solid #e2e8f0 !important;
+    }
+    
+    /* User avatar background */
+    .bg-primary-100 {
+        background-color: #e0e9ff !important;
+        color: #3b82f6 !important;
+    }
+    
+    .form-select {
+        border-radius: 0.375rem;
+        padding: 0.5rem 2.25rem 0.5rem 1rem;
+        border: 1px solid var(--gray-300);
+        transition: var(--transition);
+    }
+    
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+    }
+    
+    .input-group-text {
+        background-color: var(--gray-100);
+        border: 1px solid var(--gray-300);
+        border-right: none;
+        border-top-left-radius: 0.375rem !important;
+        border-bottom-left-radius: 0.375rem !important;
+    }
+    
+    .alert {
+        border: none;
+        border-radius: 0.375rem;
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 0;
+    }
+    
+    .alert-info {
+        background-color: #e0f2fe;
+        color: #0369a1;
+    }
+    
+    .empty-state {
+        padding: 3rem 2rem;
+        text-align: center;
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow-sm);
+        margin: 2rem auto;
+        max-width: 500px;
+    }
+    
+    .empty-state .icon {
+        font-size: 3.5rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        opacity: 0.8;
+    }
+    
+    .empty-state h5 {
+        color: var(--gray-800);
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray-600);
+        margin-bottom: 1.5rem;
+        font-size: 1.05rem;
+    }
+    
+    @media (max-width: 768px) {
+        .btn-group {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        
+        .btn-group .btn {
+            flex: 1 0 auto;
+            margin: 0.25rem 0;
+            border-radius: 0.375rem !important;
+        }
+        
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+        }
+    }
+
+    .user-actions .btn {
+        min-width: 120px;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        border-radius: 8px;
+    }
+    .user-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        background: rgba(255, 255, 255, 0.95);
+    }
+    .user-actions .btn:active {
+        transform: translateY(0);
+    }
+
     .table th {
         font-weight: 600;
         text-transform: uppercase;
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         letter-spacing: 0.5px;
-        border-top: none;
-        background-color: #f8f9fa;
+        background: linear-gradient(135deg, var(--light-gray), #fff);
+        border-bottom: 1px solid rgba(0,0,0,0.05);
     }
     .table td {
         vertical-align: middle;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
     }
+    .table td:first-child {
+        font-weight: 500;
+        color: var(--dark);
+    }
+    .table td:last-child {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95), #fff);
+    }
+
     .badge {
         font-weight: 500;
-        padding: 0.5em 0.75em;
-        border-radius: 4px;
+        padding: 0.5em 1em;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        color: white;
+        box-shadow: 0 2px 4px rgba(67,97,238,0.2);
     }
+    .badge.bg-info {
+        background: linear-gradient(135deg, #3f37c9, #4361ee);
+    }
+    .badge.bg-pink {
+        background: linear-gradient(135deg, #f72585, #f8961e);
+    }
+    .badge.bg-light {
+        background: linear-gradient(135deg, #f8f9fa, #fff);
+        color: var(--dark);
+    }
+
     .empty-state {
-        padding: 2rem;
+        padding: 3rem;
         text-align: center;
+        background: linear-gradient(135deg, #f8f9fa, #fff);
+        border-radius: 16px;
+        margin: 2rem 0;
     }
     .empty-state .icon {
-        font-size: 3rem;
-        color: #6c757d;
-        opacity: 0.5;
+        font-size: 4rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        animation: float 3s ease-in-out infinite;
+    }
+    .empty-state h5 {
+        color: var(--dark);
         margin-bottom: 1rem;
     }
+    .empty-state p {
+        color: var(--gray);
+        margin-bottom: 2rem;
+    }
+    .empty-state .btn {
+        padding: 0.75rem 2rem;
+    }
+
     .card {
         border: none;
-        box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        background: linear-gradient(135deg, #fff, #f8f9fa);
     }
     .card-header {
-        background-color: #fff;
-        border-bottom: 1px solid rgba(0,0,0,0.05);
-        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        color: white;
+        border: none;
+        padding: 2rem;
+        border-radius: 16px 16px 0 0;
     }
+    .card-header h2 {
+        margin-bottom: 0.5rem;
+        font-size: 1.75rem;
+    }
+    .card-header p {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
     .table-responsive {
-        border-radius: 0.5rem;
+        border-radius: 0 0 16px 16px;
         overflow: hidden;
+        margin-top: 2rem;
     }
     .table-hover > tbody > tr:hover {
-        background-color: rgba(13,110,253,0.03);
+        background: linear-gradient(135deg, rgba(67,97,238,0.05), rgba(67,97,238,0.1));
+    }
+
+    .input-group {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .input-group-text {
+        background: white;
+        border: none;
+        color: var(--primary);
+    }
+    .form-select {
+        border: 1px solid rgba(0,0,0,0.1);
+        border-radius: 0;
+        padding: 0.75rem 1rem;
+        font-weight: 500;
+    }
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(67,97,238,0.25);
+    }
+
+    .btn-group {
+        gap: 0.5rem;
+    }
+    .btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    .btn-outline-primary {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    .btn-outline-primary:hover {
+        background: var(--primary);
+        color: white;
+    }
+    .btn-outline-info {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+    .btn-outline-info:hover {
+        background: var(--accent);
+        color: white;
+    }
+    .btn-outline-secondary {
+        border-color: var(--gray);
+        color: var(--gray);
+    }
+    .btn-outline-secondary:hover {
+        background: var(--gray);
+        color: white;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        border-color: var(--primary);
+    }
+    .btn-primary:hover {
+        box-shadow: 0 4px 12px rgba(67,97,238,0.3);
+    }
+
+    .alert {
+        border: none;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .alert-info {
+        background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+        border-color: #80deea;
+    }
+    .alert .bi {
+        font-size: 1.25rem;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid py-4">
-    <div class="row">
+    <div class="row justify-content-center">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
-                        <div class="mb-3 mb-md-0">
-                            <h2 class="h4 mb-1">User Data List</h2>
-                            <p class="text-muted mb-0">Manage and view all user records</p>
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+                        <div class="text-center text-lg-start">
+                            <h2 class="h3 mb-0">Student Records</h2>
+                            <p class="mb-0 text-black-50">Comprehensive student data management system</p>
                         </div>
-                        <div class="d-flex flex-column flex-sm-row gap-3 w-100 w-md-auto">
-                            <div class="input-group" style="min-width: 220px;">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="bi bi-funnel text-muted"></i>
+                        
+                        <div class="d-flex flex-column flex-sm-row gap-3 w-100 w-lg-auto">
+                            <div class="input-group flex-grow-1" style="max-width: 300px;">
+                                <span class="input-group-text bg-white">
+                                    <i class="bi bi-funnel text-primary"></i>
                                 </span>
                                 <select id="classFilter" class="form-select" onchange="filterByClass()">
-                                    <option value="">All Classes</option>
+                                    <option value="">Filter by Class</option>
                                     {% for class in all_classes %}
                                     <option value="{{ class }}" {% if class == selected_class %}selected{% endif %}>{{ class }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="btn-group">
-                                <button id="printClassBtn" class="btn btn-outline-primary d-flex align-items-center" onclick="printClassReports()" disabled>
-                                    <i class="bi bi-printer me-2"></i> Print Class
+                            
+                            <div class="btn-group flex-wrap gap-2" role="group" aria-label="Action buttons">
+                                <button id="printClassBtn" class="btn btn-outline-primary" onclick="printClassReports()" disabled>
+                                    <i class="bi bi-printer me-1"></i> Print Class
                                 </button>
-                                <a href="{% url 'view_all_reports' %}" class="btn btn-outline-info d-flex align-items-center">
-                                    <i class="bi bi-file-earmark-bar-graph me-2"></i> View Reports
+                                <a href="{% url 'view_all_reports' %}" class="btn btn-outline-success">
+                                    <i class="bi bi-file-earmark-bar-graph me-1"></i> Reports
                                 </a>
-                                <a href="{% url 'generate_all_pdfs' %}" class="btn btn-outline-secondary d-flex align-items-center">
-                                    <i class="bi bi-download me-2"></i> Export All
+                                <a href="{% url 'generate_all_pdfs' %}" class="btn btn-outline-info">
+                                    <i class="bi bi-download me-1"></i> Export
                                 </a>
-                                <a href="{% url 'collect_user_data' %}" class="btn btn-primary d-flex align-items-center">
-                                    <i class="bi bi-plus-lg me-2"></i> Add New
+                                <a href="{% url 'collect_user_data' %}" class="btn btn-primary text-white fw-medium">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Student
                                 </a>
                             </div>
                         </div>
@@ -108,60 +645,88 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <th width="60">#</th>
-                                    <th>Name</th>
-                                    <th width="100">Age</th>
-                                    <th width="120">Gender</th>
-                                    <th width="120">Class</th>
-                                    <th>Lab Serial</th>
-                                    <th width="220" class="text-center">Actions</th>
+                                    <th class="text-center" style="width: 60px;">#</th>
+                                    <th>Student Name</th>
+                                    <th class="text-center" style="width: 100px;">Age</th>
+                                    <th class="text-center" style="width: 120px;">Gender</th>
+                                    <th class="text-center" style="width: 120px;">Class</th>
+                                    <th class="text-center" style="width: 120px;">Lab Serial</th>
+                                    <th class="text-center" style="width: 220px;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="bg-white">
                                 {% for user in users %}
-                                <tr class="user-row" data-class="{{ user.user_class }}">
-                                    <td class="text-muted">{{ forloop.counter }}</td>
-                                    <td class="fw-medium">{{ user.name }}</td>
-                                    <td>{{ user.age }}</td>
-                                    <td>
-                                        <span class="badge {% if user.sex == 'Male' %}bg-primary{% else %}bg-pink{% endif %}-subtle text-{% if user.sex == 'Male' %}primary{% else %}pink{% endif %}">
+                                <tr class="user-row hover:bg-gray-50 transition-colors" data-class="{{ user.user_class }}">
+                                    <td class="text-center text-gray-500 font-medium">{{ forloop.counter }}</td>
+                                    <td class="font-medium text-gray-900">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center me-3">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-medium text-gray-900">{{ user.name }}</div>
+                                                <div class="text-sm text-gray-500">ID: {{ user.id|stringformat:"04d" }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center text-gray-600">{{ user.age }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {% if user.sex == 'Male' %}bg-primary{% else %}bg-danger{% endif %} text-white px-3 py-1">
                                             <i class="bi {% if user.sex == 'Male' %}bi-gender-male{% else %}bi-gender-female{% endif %} me-1"></i>
                                             {{ user.sex }}
                                         </span>
                                     </td>
-                                    <td><span class="badge bg-info bg-opacity-10 text-info">{{ user.user_class }}</span></td>
-                                    <td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info text-indigo-800 px-3 py-1">
+                                            <i class="bi bi-mortarboard me-1"></i>
+                                            {{ user.user_class|default:"N/A" }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
                                         {% if user.lab_serial %}
-                                            <span class="badge bg-light text-dark">#{{ user.lab_serial }}</span>
+                                            <span class="badge bg-secondary text-gray-800 px-3 py-1">
+                                                <i class="bi bi-upc-scan me-1"></i>
+                                                #{{ user.lab_serial }}
+                                            </span>
                                         {% else %}
-                                            <span class="text-muted">-</span>
+                                            <span class="text-gray-400">-</span>
                                         {% endif %}
                                     </td>
-                                    <td class="user-actions">
+                                    <td class="text-center">
                                         <div class="d-flex justify-content-center gap-2">
-                                            <a href="{% url 'user_detail' user.id %}" class="btn btn-sm btn-outline-primary d-flex align-items-center">
-                                                <i class="bi bi-eye me-1"></i> View
+                                            <a href="{% url 'user_detail' user.id %}" class="btn btn-sm btn-outline-primary hover:bg-primary-50 hover:text-primary-700" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                                <span class="sr-only">View</span>
                                             </a>
-                                            <a href="{% url 'generate_pdf' user.id %}" class="btn btn-sm btn-outline-danger d-flex align-items-center">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                            <a href="{% url 'update_user' user.id %}" class="btn btn-sm btn-outline-success hover:bg-green-50 hover:text-green-700" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                                <span class="sr-only">Edit</span>
+                                            </a>
+                                            <a href="{% url 'generate_pdf' user.id %}" class="btn btn-sm btn-outline-info hover:bg-cyan-50 hover:text-cyan-700" title="Generate PDF">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                                <span class="sr-only">PDF</span>
+                                            </a>
+                                            <a href="{% url 'delete_user' user.id %}" class="btn btn-sm btn-outline-danger hover:bg-red-50 hover:text-red-700" title="Delete" onclick="return confirm('Are you sure you want to delete this student record?')">
+                                                <i class="bi bi-trash"></i>
+                                                <span class="sr-only">Delete</span>
                                             </a>
                                         </div>
                                     </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="7" class="text-center py-5">
-                                        <div class="empty-state">
-                                            <div class="icon">
-                                                <i class="bi bi-people"></i>
+                                    <td colspan="7" class="py-12">
+                                        <div class="text-center">
+                                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 text-indigo-500 mb-4">
+                                                <i class="bi bi-people text-3xl"></i>
                                             </div>
-                                            <h5 class="h6 text-muted mb-3">No user data available</h5>
-                                            <p class="text-muted mb-4">Get started by adding new test results to the system</p>
-                                            <a href="{% url 'collect_user_data' %}" class="btn btn-primary">
-                                                <i class="bi bi-plus-lg me-2"></i>Add New Record
+                                            <h3 class="text-lg font-medium text-gray-900 mb-2">No student records found</h3>
+                                            <p class="text-gray-500 mb-6">Get started by adding a new student record to the system.</p>
+                                            <a href="{% url 'collect_user_data' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                                                <i class="bi bi-plus-lg me-2"></i> Add New Student
                                             </a>
                                         </div>
                                     </td>
@@ -194,24 +759,61 @@
     }
     
     // Function to print reports for the selected class
-    function printClassReports() {
-        const selectedClass = document.getElementById('classFilter').value;
-        if (selectedClass) {
-            // Using the correct URL pattern that matches urls.py
-            window.location.href = '{% url "generate_class_pdf" %}' + '?class=' + encodeURIComponent(selectedClass);
-        }
+function printClassReports() {
+    const selectedClass = document.getElementById('classFilter').value;
+    console.log('Print button clicked. Selected class:', selectedClass); // Debug log
+    
+    if (selectedClass) {
+        // Construct the URL
+        const url = '{% url "generate_class_pdf" %}?class=' + encodeURIComponent(selectedClass);
+        console.log('Navigating to:', url); // Debug log
+        
+        // Open in a new tab for better user experience
+        window.open(url, '_blank');
+    } else {
+        alert('Please select a class first');
+    }
+    return false; // Prevent default form submission
+}
+
+// Initialize the print button state and class filter
+document.addEventListener('DOMContentLoaded', function() {
+    const selectedClass = new URLSearchParams(window.location.search).get('class');
+    const classFilter = document.getElementById('classFilter');
+    const printBtn = document.getElementById('printClassBtn');
+    
+    if (!printBtn) {
+        console.error('Print button not found!'); // Debug log
+        return;
     }
     
-    // Initialize the print button state
-    document.addEventListener('DOMContentLoaded', function() {
-        const selectedClass = new URLSearchParams(window.location.search).get('class');
-        if (selectedClass) {
-            document.getElementById('printClassBtn').disabled = false;
-        }
-    });
+    // Update print button state based on class selection
+    function updatePrintButton() {
+        const hasSelection = !!classFilter.value;
+        printBtn.disabled = !hasSelection;
+        console.log('Update print button. Has selection:', hasSelection); // Debug log
+    }
+    
+    // Set initial state
+    if (selectedClass && classFilter) {
+        classFilter.value = selectedClass;
+        updatePrintButton();
+    }
+    
+    // Update button state when class changes
+    if (classFilter) {
+        classFilter.addEventListener('change', updatePrintButton);
+    }
+    
+    // Add click event listener directly to the button
+    printBtn.addEventListener('click', printClassReports);
+    
+    // Initial update
+    updatePrintButton();
+});
 </script>
 
-<style>
+{% comment %} <style>
     .card {
         border-radius: 12px;
         border: none;
@@ -340,7 +942,7 @@
             gap: 0.5rem;
         }
     }
-</style>
+</style> {% endcomment %}
 
 
 

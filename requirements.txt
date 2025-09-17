@@ -13,9 +13,12 @@ packaging==24.2
 pathspec==0.12.1
 pillow==11.1.0
 platformdirs==4.3.6
+psycopg2-binary==2.9.10
 pycparser==2.22
 pydyf==0.11.0
+PyPDF2==3.0.1
 pyphen==0.17.2
+python-dotenv==1.1.1
 reportlab==4.3.0
 sqlparse==0.5.3
 tinycss2==1.4.0
@@ -23,3 +26,4 @@ tinyhtml5==2.0.0
 weasyprint==64.0
 webencodings==0.5.1
 zopfli==0.2.3.post1
+django-cors-headers
